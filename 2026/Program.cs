@@ -20,7 +20,9 @@ public static class Program
         }
         catch (Exception e)
         {
-            Console.WriteLine(e.ToString());
+            Console.WriteLine(e.Message);
+            if (e.InnerException is not null)
+                Console.WriteLine($"{e.InnerException.StackTrace}: {e.InnerException.Message}");
             return 1;
         }
         return 0;

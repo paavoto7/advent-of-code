@@ -96,6 +96,6 @@ if ($isTest)
     $runArgs += "test"
 }
 
-write-host "Running $exe with arguments $($runArgs -join ' ')..."
+write-host "Running $dll with arguments $($runArgs -join ' ')..."
 & dotnet $dll @runArgs
 exit $LASTEXITCODE
