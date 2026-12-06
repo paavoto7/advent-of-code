@@ -69,11 +69,10 @@ public class Solution
     private static int IsSquareAll(string[] input, int row, int col)
     {
         List<(int row, int col, int len)> trees = [];
-        var startRowLen = input[row].Length;
         // This and the tree rule check could be combined
         for (int j = row; j < input.Length; ++j)
         {
-            for (int k = col + 1; k < startRowLen; ++k)
+            for (int k = col + 1; k < input[row].Length; ++k)
             {
                 if (input[j][k] == Tree)
                     trees.Add((j, k, k + j));
@@ -90,13 +89,9 @@ public class Solution
             // These rules were formed by heuristic deduction
 
             // LB = Left Bottom corner
-            int rowLB = treeTR.row != row + treeTR.len
-                ? row + (treeTR.col - col)
-                : row + treeTR.len;
+            int rowLB = row + (treeTR.col - col);
 
-            int colLB = treeTR.col != col
-                ? col - (treeTR.row - row)
-                : col;
+            int colLB = col - (treeTR.row - row);
 
             // RB = Right Bottom corner
             int rowRB = row + (treeTR.col - colLB);
