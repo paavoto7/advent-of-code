@@ -82,11 +82,12 @@ if ($LASTEXITCODE -ne 0)
     throw "Build failed (exit $LASTEXITCODE)"
 }
 
-$exeName = $proj.BaseName + $($IsWindows -or $env:OS -eq "Windows_NT" ? ".exe" : "")
-$exe = Join-Path $outDir $exeName
-if (-not (Test-Path $exe))
+# $exeName = $proj.BaseName + $($IsWindows -or $env:OS -eq "Windows_NT" ? ".exe" : "")
+# $exe = Join-Path $outDir $exeName
+$dll = Join-Path $outDir ($proj.BaseName + ".dll")
+if (-not (Test-Path $dll))
 {
-    throw "Built binary not found at $exe"
+    throw "Built binary not found at $dll"
 }
 
 $runArgs = @("$Day")
@@ -96,5 +97,5 @@ if ($isTest)
 }
 
 write-host "Running $exe with arguments $($runArgs -join ' ')..."
-& $exe @runArgs
+& dotnet $dll @runArgs
 exit $LASTEXITCODE

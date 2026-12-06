@@ -7,12 +7,12 @@ namespace AoC2026;
 /// </summary>
 public class Solution
 {
-    private int Part1(string[] input)
+    private long Part1(string[] input)
     {
         return 0;
     }
 
-    private int Part2(string[] input)
+    private long Part2(string[] input)
     {
         return 0;
     }
