@@ -18,6 +18,6 @@ public static class Timer
         var watch = System.Diagnostics.Stopwatch.StartNew();
         var result = func(input);
         watch.Stop();
-        Console.WriteLine($"{text} {result} - Time: {watch.ElapsedMilliseconds} ms");
+        Console.WriteLine($"{text} {result} - Time: {watch.Elapsed.TotalMilliseconds:F2} ms");
     }
 }
