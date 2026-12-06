@@ -1,8 +1,12 @@
 # My Advent of code solutions
 This repository contains some of my solutions to [AoC](https://adventofcode.com/)
-2022, 2023, 2024 and now 2025.
+2022, 2023, 2024, 2025 and 2026.
 
 ## How to run
+### 2026
+This year I decided to use C# with .NET 11. These can be run with normal dotnet
+or IDE methods. Using the [run.ps1](run.ps1) is an easy way to run specific days.
+
 ### 2025
 Using make is preferred, for usage reference see to [Makefile](./Makefile).
 One can also use the [run.sh](./run.sh) bash script.
