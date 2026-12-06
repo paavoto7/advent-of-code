@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/2026/">
+    <Project Path="2026/AoC2026.csproj" />
+  </Folder>
+  <Folder Name="/utils-cs/">
+    <Project Path="utils-cs/Utils.csproj" />
+  </Folder>
+</Solution>

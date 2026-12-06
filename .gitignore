@@ -1,5 +1,12 @@
+# General
 inputs
-*.o
 /.vscode
 output
 .vs/
+
+# C++
+*.o
+
+# C#
+obj/
+bin/
