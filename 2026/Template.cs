@@ -2,6 +2,13 @@
 
 namespace AoC2026;
 
+// Day n: Name
+// Approach:
+//  - General
+//  - Part 1: 
+//  - Part 2:
+// Complexity:
+
 /// <summary>
 /// Solution for Advent of Code 2026 day .
 /// </summary>

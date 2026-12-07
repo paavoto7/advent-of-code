@@ -2,13 +2,22 @@
 
 namespace AoC2026.Day03;
 
+// Day 03: Foggy Forest
+// Approach:
+//  - Loop over the grid and upon finding a tree, check if it's a part of a grid.
+//  - Part 1: Does what is above, checking first on same row for top left corner,
+//    then with that distance checks bottom corners.
+//  - Part 2: Mostly similar approach, but instead of checking same row only,
+//    probes length of row forward and down. One probe for example, if row len were n
+//    goes 1 forward and n - 1 down.
+// Complexity: O(n * m^2) for part 1, O(n^2 * m^2) for part 2, where n is height and m is width.
+
 /// <summary>
 /// Solution for Advent of Code 2026 day 3.
 /// </summary>
 public class Solution
 {
     public static readonly char Tree = '#';
-    public static readonly char Ground = '.';
 
     private static bool IsTest = false;
 
@@ -17,29 +26,28 @@ public class Solution
     /// </summary>
     private static int IsSquare(string[] input, int row, int col)
     {
-        List<int> trees = [];
-        // Same row trees i.e. top right corner
-        for (int i = col + 1; i < input[row].Length; ++i)
-            if (input[row][i] == Tree)
-                trees.Add(i);
-
         int treeCount = 0;
-        foreach (var tree in trees)
+        // (row, col) is a tree, we start there
+        for (int i = col + 1; i < input[row].Length; ++i)
         {
-            int sideLen = tree - col;
-            if (row + sideLen >= input.Length)
-                continue;
+            // Same row trees i.e. top right corner
+            if (input[row][i] == Tree)
+            {
+                int sideLen = i - col;
+                if (row + sideLen >= input.Length)
+                    continue;
 
-            var secondRow = input[row + sideLen];
-            // Low left corner
-            if (secondRow[col] != Tree)
-                continue;
+                var secondRow = input[row + sideLen];
+                // Low left corner
+                if (secondRow[col] != Tree)
+                    continue;
 
-            // Low right corner
-            if (secondRow[col + sideLen] != Tree)
-                continue;
+                // Low right corner
+                if (secondRow[col + sideLen] != Tree)
+                    continue;
 
-            treeCount++;
+                treeCount++;
+            }
         }
 
         return treeCount;
@@ -68,58 +76,45 @@ public class Solution
     /// </summary>
     private static int IsSquareAll(string[] input, int row, int col)
     {
-        List<(int row, int col, int len)> trees = [];
-        var startRowLen = input[row].Length;
-        // This and the tree rule check could be combined
-        for (int j = row; j < input.Length; ++j)
-        {
-            for (int k = col + 1; k < startRowLen; ++k)
-            {
-                if (input[j][k] == Tree)
-                    trees.Add((j, k, k + j));
-            }
-        }
-
-        if (IsTest)
-            InputModifier.WriteToConsole(trees);
-
         int treeCount = 0;
-        // TR = Top Right corner
-        foreach (var treeTR in trees)
+        int height = input.Length;
+        for (int i = row; i < height; ++i)
         {
-            // These rules were formed by heuristic deduction
-
-            // LB = Left Bottom corner
-            int rowLB = treeTR.row != row + treeTR.len
-                ? row + (treeTR.col - col)
-                : row + treeTR.len;
-
-            int colLB = treeTR.col != col
-                ? col - (treeTR.row - row)
-                : col;
-
-            // RB = Right Bottom corner
-            int rowRB = row + (treeTR.col - colLB);
-            int colRB = colLB + (treeTR.col - col);
-            
-            if (IsTest)
+            for (int j = col + 1; j < input[row].Length; ++j)
             {
-                Console.WriteLine($"r  {rowLB} c  {colLB}");
-                Console.WriteLine($"r2 {rowRB} c2 {colRB}");
+                // Top right corner
+                if (input[i][j] == Tree)
+                {
+                    // These rules were formed by heuristic deduction
+
+                    // LB = Left Bottom corner
+                    int rowLB = row + (j - col);
+                    int colLB = col - (i - row);
+
+                    // RB = Right Bottom corner
+                    int rowRB = row + (j - colLB);
+                    int colRB = colLB + (j - col);
+
+                    if (IsTest)
+                    {
+                        Console.WriteLine($"r  {rowLB} c  {colLB}");
+                        Console.WriteLine($"r2 {rowRB} c2 {colRB}");
+                    }
+
+                    if (!Validator.IsInBounds(rowLB, colLB, height, input[0].Length))
+                        continue;
+                    if (!Validator.IsInBounds(rowRB, colRB, height, input[0].Length))
+                        continue;
+
+                    if (input[rowLB][colLB] != Tree)
+                        continue;
+
+                    if (input[rowRB][colRB] != Tree)
+                        continue;
+
+                    treeCount++;
+                }
             }
-
-            if (!Validator.IsInBounds(rowLB, colLB, input.Length, input[0].Length))
-                continue;
-            if (!Validator.IsInBounds(rowRB, colRB, input.Length, input[0].Length))
-                continue;
-            
-            if (input[rowLB][colLB] != Tree)
-                continue;
-
-            if (input[rowRB][colRB] != Tree)
-                continue;
-
-            treeCount++;
         }
 
         return treeCount;
