@@ -17,16 +17,15 @@ namespace AoC2026.Day02;
 /// <summary>
 /// Solution for Advent of Code 2026 day 2.
 /// </summary>
-public class Solution
+public class Solution : Solution<string, long>
 {
-    private static bool IsTest = false;
     private static readonly string Pattern = "roygbv";
     private static readonly int Len = Pattern.Length;
 
     private static readonly Dictionary<char, int> _positions =
         Pattern.Index().ToDictionary(kv => kv.Item, kv => kv.Index);
 
-    private long Part1(string program)
+    protected override long Part1(string program)
     {
         long distance = 0;
         int curPos = 0;
@@ -44,7 +43,7 @@ public class Solution
         return distance;
     }
 
-    private long Part2(string program)
+    protected override long Part2(string program)
     {
         int[] counts = new int[Len];
         foreach (var c in program)
@@ -86,25 +85,8 @@ public class Solution
         return (programPos, seqPos);
     }
 
-    public static void Run(bool useTest = false)
+    protected override string Parse(string inputFile)
     {
-        var parts = typeof(Solution).Namespace!.Split('.');
-
-        var day = int.Parse(parts[1][^2..]);
-        var year = int.Parse(parts[0][^4..]);
-
-        IsTest = useTest;
-        var dayPath = useTest ? "test" : $"day{day:00}";
-        var inputFile = Path.Combine(Directory.GetCurrentDirectory(), $"{year}/inputs/{dayPath}.txt");
-
-        var input = InputReader.ReadInput(inputFile);
-
-        // Warmup
-        new Solution().Part1(input);
-        new Solution().Part2(input);
-
-        // Actual runs
-        Timer.Time(static (input) => new Solution().Part1(input), input, "Part 1:");
-        Timer.Time(static (input) => new Solution().Part2(input), input, "Part 2:");
+        return InputReader.ReadInput(inputFile);
     }
 }

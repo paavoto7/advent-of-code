@@ -14,9 +14,9 @@ namespace AoC2026.Day01;
 /// <summary>
 /// Solution for Advent of Code 2026 day 1.
 /// </summary>
-public class Solution
+public sealed class Solution : Solution<int[], long>
 {
-    private long Part1(int[] input)
+    protected override long Part1(int[] input)
     {
         Dictionary<int, int> counts = [];
 
@@ -33,7 +33,7 @@ public class Solution
         return result;
     }
 
-    private long Part2(int[] input)
+    protected override long Part2(int[] input)
     {
         Dictionary<int, int> counts = [];
 
@@ -50,24 +50,8 @@ public class Solution
         return result;
     }
 
-    public static void Run(bool useTest = false)
+    protected override int[] Parse(string inputFile)
     {
-        var parts = typeof(Solution).Namespace!.Split('.');
-
-        var day = int.Parse(parts[1][^2..]);
-        var year = int.Parse(parts[0][^4..]);
-
-        var dayPath = useTest ? "test" : $"day{day:00}";
-        var inputFile = Path.Combine(Directory.GetCurrentDirectory(), $"{year}/inputs/{dayPath}.txt");
-
-        var input = InputReader.ReadInputLines<int>(inputFile);
-
-        // Warmup
-        new Solution().Part1(input);
-        new Solution().Part2(input);
-
-        // Actual runs
-        Timer.Time(static (input) => new Solution().Part1(input), input, "Part 1:");
-        Timer.Time(static (input) => new Solution().Part2(input), input, "Part 2:");
+        return InputReader.ReadInputLines<int>(inputFile);
     }
 }

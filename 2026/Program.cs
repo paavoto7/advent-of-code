@@ -13,10 +13,13 @@ public static class Program
             var type = Type.GetType($"{nmspace}.Solution")
                 ?? throw new Exception($"No solution found for day {day} ({nmspace}.Solution)");
 
+            var instance = Activator.CreateInstance(type)
+                ?? throw new Exception($"Could not create {nmspace}.Solution");
+
             var run = type.GetMethod("Run")
                 ?? throw new Exception($"{nmspace}.Solution has no public static Run()");
 
-            run.Invoke(null, [args.Any(c => c == "test")]);
+            run.Invoke(instance, [args.Any(c => c == "test")]);
         }
         catch (Exception e)
         {
