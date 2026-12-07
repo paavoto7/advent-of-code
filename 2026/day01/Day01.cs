@@ -3,6 +3,14 @@ using Utils;
 
 namespace AoC2026.Day01;
 
+// Day 01: Dusty Shed
+// Approach:
+//  - The times each number appears is recorded in a dictionary.
+//    They're then sorted and top three are taken to compute the result.
+//  - Part 1: Order by descending
+//  - Part 2: Order by ascending
+// Complexity: O(n) counting, sorting O(n log n)
+
 /// <summary>
 /// Solution for Advent of Code 2026 day 1.
 /// </summary>

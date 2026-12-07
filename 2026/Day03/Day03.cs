@@ -2,13 +2,22 @@
 
 namespace AoC2026.Day03;
 
+// Day 03: Foggy Forest
+// Approach:
+//  - Loop over the grid and upon finding a tree, check if it's a part of a grid.
+//  - Part 1: Does what is above, checking first on same row for top left corner,
+//    then with that distance checks bottom corners.
+//  - Part 2: Mostly similar approach, but instead of checking same row only,
+//    probes length of row forward and down. One probe for example, if row len were n
+//    goes 1 forward and n - 1 down.
+// Complexity: O(n * m^2) for part 1, O(n^2 * m^2) for part 2, where n is height and m is width.
+
 /// <summary>
 /// Solution for Advent of Code 2026 day 3.
 /// </summary>
 public class Solution
 {
     public static readonly char Tree = '#';
-    public static readonly char Ground = '.';
 
     private static bool IsTest = false;
 
