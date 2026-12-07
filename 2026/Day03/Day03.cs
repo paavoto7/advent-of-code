@@ -17,29 +17,28 @@ public class Solution
     /// </summary>
     private static int IsSquare(string[] input, int row, int col)
     {
-        List<int> trees = [];
-        // Same row trees i.e. top right corner
-        for (int i = col + 1; i < input[row].Length; ++i)
-            if (input[row][i] == Tree)
-                trees.Add(i);
-
         int treeCount = 0;
-        foreach (var tree in trees)
+        // (row, col) is a tree, we start there
+        for (int i = col + 1; i < input[row].Length; ++i)
         {
-            int sideLen = tree - col;
-            if (row + sideLen >= input.Length)
-                continue;
+            // Same row trees i.e. top right corner
+            if (input[row][i] == Tree)
+            {
+                int sideLen = i - col;
+                if (row + sideLen >= input.Length)
+                    continue;
 
-            var secondRow = input[row + sideLen];
-            // Low left corner
-            if (secondRow[col] != Tree)
-                continue;
+                var secondRow = input[row + sideLen];
+                // Low left corner
+                if (secondRow[col] != Tree)
+                    continue;
 
-            // Low right corner
-            if (secondRow[col + sideLen] != Tree)
-                continue;
+                // Low right corner
+                if (secondRow[col + sideLen] != Tree)
+                    continue;
 
-            treeCount++;
+                treeCount++;
+            }
         }
 
         return treeCount;
@@ -68,53 +67,45 @@ public class Solution
     /// </summary>
     private static int IsSquareAll(string[] input, int row, int col)
     {
-        List<(int row, int col, int len)> trees = [];
-        // This and the tree rule check could be combined
-        for (int j = row; j < input.Length; ++j)
-        {
-            for (int k = col + 1; k < input[row].Length; ++k)
-            {
-                if (input[j][k] == Tree)
-                    trees.Add((j, k, k + j));
-            }
-        }
-
-        if (IsTest)
-            InputModifier.WriteToConsole(trees);
-
         int treeCount = 0;
-        // TR = Top Right corner
-        foreach (var treeTR in trees)
+        int height = input.Length;
+        for (int i = row; i < height; ++i)
         {
-            // These rules were formed by heuristic deduction
-
-            // LB = Left Bottom corner
-            int rowLB = row + (treeTR.col - col);
-
-            int colLB = col - (treeTR.row - row);
-
-            // RB = Right Bottom corner
-            int rowRB = row + (treeTR.col - colLB);
-            int colRB = colLB + (treeTR.col - col);
-            
-            if (IsTest)
+            for (int j = col + 1; j < input[row].Length; ++j)
             {
-                Console.WriteLine($"r  {rowLB} c  {colLB}");
-                Console.WriteLine($"r2 {rowRB} c2 {colRB}");
+                // Top right corner
+                if (input[i][j] == Tree)
+                {
+                    // These rules were formed by heuristic deduction
+
+                    // LB = Left Bottom corner
+                    int rowLB = row + (j - col);
+                    int colLB = col - (i - row);
+
+                    // RB = Right Bottom corner
+                    int rowRB = row + (j - colLB);
+                    int colRB = colLB + (j - col);
+
+                    if (IsTest)
+                    {
+                        Console.WriteLine($"r  {rowLB} c  {colLB}");
+                        Console.WriteLine($"r2 {rowRB} c2 {colRB}");
+                    }
+
+                    if (!Validator.IsInBounds(rowLB, colLB, height, input[0].Length))
+                        continue;
+                    if (!Validator.IsInBounds(rowRB, colRB, height, input[0].Length))
+                        continue;
+
+                    if (input[rowLB][colLB] != Tree)
+                        continue;
+
+                    if (input[rowRB][colRB] != Tree)
+                        continue;
+
+                    treeCount++;
+                }
             }
-
-            if (!Validator.IsInBounds(rowLB, colLB, input.Length, input[0].Length))
-                continue;
-            if (!Validator.IsInBounds(rowRB, colRB, input.Length, input[0].Length))
-                continue;
-            
-            if (input[rowLB][colLB] != Tree)
-                continue;
-
-            if (input[rowRB][colRB] != Tree)
-                continue;
-
-            treeCount++;
         }
 
         return treeCount;
