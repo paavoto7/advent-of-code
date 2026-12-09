@@ -14,7 +14,8 @@ TEMPLATE: str = "{year}/Template.cs"                         # your template fil
 DAY_DIR: str = "Day{day:02d}"                                # folder name per day
 OUT_FILE: str = "Day{day:02d}.cs"                            # name of the copied file
 INPUT_DIR: str = "inputs"                                    # folder name for input files
-INPUT_FILES: tuple[str, str] = ("day04.txt", "test.txt")  # empty files to create
+DAY_INPUT_FILE: str = "day{day:02d}.txt"                     # name of the input file
+TEST_INPUT_FILE: str = "test.txt"                            # name of the input file
 
 
 def fill(text: str, day: int, year: int, name: str) -> str:
@@ -55,7 +56,7 @@ def main():
         target.write_bytes(filled.encode("utf-8"))
         print(f"Created {target}")
 
-    for name in INPUT_FILES:
+    for name in (DAY_INPUT_FILE.format(day=args.day), TEST_INPUT_FILE):
         (year_dir / INPUT_DIR / name).touch(exist_ok=True)
 
 
