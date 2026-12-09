@@ -1,9 +1,11 @@
-﻿using System.Collections;
-using System.Globalization;
+﻿using System.Globalization;
 
 namespace Utils;
 
-public static class InputModifier
+/// <summary>
+/// Reusable mostly string or string array parser methods
+/// </summary>
+public static class Parser
 {
     /// <summary>
     /// Convert a 1D array into a 2D array based on the given delimiter.
@@ -32,20 +34,5 @@ public static class InputModifier
             return [.. input.Select(el => el.ToString())];
 
         return input.Split(delimiter);
-    }
-
-    /// <summary>
-    /// Write any dimension <see cref="IEnumerable"/> collection into console.
-    /// </summary>
-    public static void WriteToConsole(IEnumerable collection)
-    {
-        foreach (var item in collection)
-        {
-            if (item is IEnumerable { } enumerable)
-                WriteToConsole(enumerable);
-            else
-                Console.Write(item);
-        }
-        Console.Write(Environment.NewLine);
     }
 }

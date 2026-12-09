@@ -54,7 +54,7 @@ public class Solution : Solution<string[], long>
     protected override long Part1(string[] input)
     {
         if (IsTest)
-            InputModifier.WriteToConsole(input);
+            Printer.WriteToConsole(input);
 
         long result = 0;
         for (int i = 0; i < input.Length; ++i)
@@ -99,9 +99,9 @@ public class Solution : Solution<string[], long>
                         Console.WriteLine($"r2 {rowRB} c2 {colRB}");
                     }
 
-                    if (!Validator.IsInBounds(rowLB, colLB, height, input[0].Length))
+                    if (!MathX.IsInBounds(rowLB, colLB, height, input[0].Length))
                         continue;
-                    if (!Validator.IsInBounds(rowRB, colRB, height, input[0].Length))
+                    if (!MathX.IsInBounds(rowRB, colRB, height, input[0].Length))
                         continue;
 
                     if (input[rowLB][colLB] != Tree)
@@ -121,7 +121,7 @@ public class Solution : Solution<string[], long>
     protected override long Part2(string[] input)
     {
         if (IsTest)
-            InputModifier.WriteToConsole(input);
+            Printer.WriteToConsole(input);
 
         long result = 0;
         for (int i = 0; i < input.Length; ++i)
