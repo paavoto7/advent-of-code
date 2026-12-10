@@ -17,20 +17,20 @@ param(
 $ErrorActionPreference = "Stop"
 
 # Split arguments into the literal "test" token and numbers.
-$isTest = $false
+$runArgs = @()
 $numbers = @()
 foreach ($a in $Arguments) {
-    if ($a -eq "test")
-    {
-        $isTest = $true
-    }
-    elseif ($a -match "^\d+$")
+    if ($a -match "^\d+$")
     {
         $numbers += [int]$a
     }
-    else
+    elseif ($numbers.Count -eq 0)
     {
         throw "Unrecognised argument '$a'. Usage: aoc.ps1 [[year] day] [test]"
+    }
+    else
+    {
+        $runArgs += $a
     }
 }
 if ($numbers.Count -gt 2)
@@ -46,6 +46,8 @@ switch ($numbers.Count)
     2 { $Year = $numbers[0]; $Day = $numbers[1] }
     1 { $Day = $numbers[0] }
 }
+
+$runArgs = @($Day) + $runArgs
 
 if (-not $Year)
 {
@@ -88,12 +90,6 @@ $dll = Join-Path $outDir ($proj.BaseName + ".dll")
 if (-not (Test-Path $dll))
 {
     throw "Built binary not found at $dll"
-}
-
-$runArgs = @("$Day")
-if ($isTest)
-{
-    $runArgs += "test"
 }
 
 write-host "Running $dll with arguments $($runArgs -join ' ')..."

@@ -19,26 +19,31 @@ public abstract class Solution<TInput, TOutput1, TOutput2>
     /// <summary>
     /// Run the solution for the day.
     /// </summary>
-    /// <param name="useTest"></param>
-    public void Run(bool useTest = false)
+    /// <remarks>Named parameters are used to match to cli arguments.</remarks>
+    /// <param name="test"></param>
+    /// <param name="warmup"></param>
+    public void Run(bool test = false, bool warmup = false)
     {
         var parts = GetType().Namespace!.Split('.');
 
         var day = int.Parse(parts[1][^2..]);
         var year = int.Parse(parts[0][^4..]);
 
-        var dayPath = useTest ? "test" : $"day{day:00}";
-        IsTest = useTest;
+        var dayPath = test ? "test" : $"day{day:00}";
+        IsTest = test;
         var inputFile = Path.Combine(Directory.GetCurrentDirectory(), $"{year}/inputs/{dayPath}.txt");
 
         var input = Parse(inputFile);
 
         // Warmup
-        // TODO: I need to add a cli arg for these
-        //Printer.Disabled = true;
-        //_ = Part1(input);
-        //_ = Part2(input);
-        //Printer.Disabled = false;
+        if (warmup)
+        {
+            var writer = Console.Out;
+            Console.SetOut(TextWriter.Null);
+            _ = Part1(input);
+            _ = Part2(input);
+            Console.SetOut(writer);
+        }
 
         // Actual runs
         Timer.Time(Part1, input, "Part 1:");

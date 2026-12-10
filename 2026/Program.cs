@@ -1,4 +1,6 @@
-﻿namespace AoC2026;
+﻿using System.Reflection;
+
+namespace AoC2026;
 
 public static class Program
 {
@@ -19,16 +21,59 @@ public static class Program
             var run = type.GetMethod("Run")
                 ?? throw new Exception($"{nmspace}.Solution has no public static Run()");
 
-            run.Invoke(instance, [args.Any(c => c == "test")]);
+            run.Invoke(instance, ParseCommandArguments(args, run));
         }
         catch (Exception e)
         {
-            Console.WriteLine(e.Message);
+            Console.Error.WriteLine(e.Message);
             if (e.InnerException is not null)
-                Console.WriteLine($"{e.InnerException.StackTrace}: {e.InnerException.Message}");
+                Console.Error.WriteLine($"{e.InnerException.StackTrace}: {e.InnerException.Message}");
             return 1;
         }
         return 0;
+    }
+
+    /// <summary>
+    /// Parse arguments into the named arguments of method.
+    /// </summary>
+    /// <param name="args"></param>
+    /// <param name="methodInfo"></param>
+    /// <returns></returns>
+    private static object?[] ParseCommandArguments(string[] args, MethodInfo methodInfo)
+    {
+        var parameters = methodInfo.GetParameters();
+
+        object?[] givenParams = new object[parameters.Length];
+        for (int i = 0; i < parameters.Length; i++)
+        {
+            var param = parameters[i];
+            if (param.Name is not { } name)
+                continue;
+
+            object? value;
+            int p = Array.FindIndex(args, c => c.AsSpan().TrimStart('-').Equals(name, StringComparison.OrdinalIgnoreCase));
+            if (p >= 0)
+            {
+                Type t = param.ParameterType;
+
+                string o = args[p].AsSpan().StartsWith("--") && p + 1 < args.Length
+                    ? args[p+1]
+                    : args[p];
+                
+                value = t switch
+                {
+                    _ when t == typeof(string) => o,
+                    _ when t == typeof(bool) => true,
+                    _ when t == typeof(int) => int.Parse(o),
+                    _ => null
+                };
+            }
+            else
+                value = param.HasDefaultValue ? param.DefaultValue : null;
+
+            givenParams[i] = value;
+        }
+        return givenParams;
     }
 }
 
