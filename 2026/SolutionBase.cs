@@ -1,3 +1,5 @@
+using Utils;
+
 namespace AoC2026;
 
 /// <summary>
@@ -32,11 +34,11 @@ public abstract class Solution<TInput, TOutput1, TOutput2>
         var input = Parse(inputFile);
 
         // Warmup
-        var consoleOut = Console.Out;
-        Console.SetOut(TextWriter.Null);
-        _ = Part1(input);
-        _ = Part2(input);
-        Console.SetOut(consoleOut);
+        // TODO: I need to add a cli arg for these
+        //Printer.Disabled = true;
+        //_ = Part1(input);
+        //_ = Part2(input);
+        //Printer.Disabled = false;
 
         // Actual runs
         Timer.Time(Part1, input, "Part 1:");

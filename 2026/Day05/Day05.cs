@@ -3,7 +3,7 @@
 namespace AoC2026.Day05;
 
 // I will provide documentation as soon as I have time.
-// This is the initial version I solved day 4 with.
+// This is the initial version I solved day 5 with.
 // I may improve the ProcessButtonStr as well.
 
 // Day 5: Rhythmic Factory
