@@ -5,22 +5,21 @@ namespace AoC2026.Day07;
 
 // Day 7: Lava Flows
 // Approach:
-//  - General
-//  - Part 1: 
-//  - Part 2:
-// Complexity:
+//  - A path of the locations is built based on the rules.
+//  - This allows to calculate the tree from the wanted node
+//  - down and then just stop when there is no more to do.
+//  - Part 1: What is above, this works very well running in 2-3ms
+//  - Part 2: Is impossible with what I have for part 1
+// Complexity: O(n), where n is the amount of nodes.
+// The tree plays a part so shovels subgraph is also in it.
 
 /// <summary>
 /// Solution for Advent of Code 2026 day 7.
 /// </summary>
 public sealed class Solution : Solution<string[], string>
 {
-    private const string Shovel = "SHOVEL";
-    private const string X = "X";
-
     private class Location(string ID)
     {
-        public readonly bool IsShovel = ID == Shovel;
         public readonly string ID = ID;
         public bool IsCalculated = false;
         public int? X = null;
@@ -28,11 +27,7 @@ public sealed class Solution : Solution<string[], string>
         public (int x, int y)? From = null;
         public Location? First = null;
         public Location? Second = null;
-        public bool IsBetween => First is not null && Second is not null;
-        public override string ToString()
-        {
-            return $"Location {ID} at ({X},{Y}) from {From} between {First?.ID} and {Second?.ID}";
-        }
+        public override string ToString() => $"Location {ID} at ({X},{Y}) from {From} between {First?.ID} and {Second?.ID}";
     }
 
     private static void ExploreTree(Location location)
@@ -46,17 +41,17 @@ public sealed class Solution : Solution<string[], string>
         {
             ExploreTree(location.First);
             location.First.IsCalculated = true;
+
             location.X = location.First.X + from.x;
             location.Y = location.First.Y + from.y;
             location.IsCalculated = true;
         }
-        if (location.IsBetween)
+        if (location.First is not null && location.Second is not null)
         {
-#pragma warning disable CS8604 // Possible null reference argument.
             ExploreTree(location.First);
             location.First.IsCalculated = true;
+
             ExploreTree(location.Second);
-#pragma warning restore CS8604 // Possible null reference argument.
             location.Second.IsCalculated = true;
 
             location.X = (location.First.X + location.Second.X) / 2;
@@ -101,8 +96,7 @@ public sealed class Solution : Solution<string[], string>
     protected override string Part1(string[] input)
     {
         var locations = BuildGraph(input);
-
-        var shovel = locations[Shovel];
+        var shovel = locations["SHOVEL"];
 
         ExploreTree(shovel);
 
@@ -115,20 +109,7 @@ public sealed class Solution : Solution<string[], string>
 
     protected override string Part2(string[] input)
     {
-        var locations = BuildGraph(input);
-
-        var x = locations[X];
-
-        var n = locations.Where(l => l.Value?.First?.ID == X || l.Value?.First?.ID == X).ToList();
-
-        Console.WriteLine(locations["BH"]);
-        Console.WriteLine(n.Count);
-
-        Printer.WriteToConsole(n);
-
-        ExploreTree(x);
-
-        return $"{x.X},{x.Y}";
+        return $"Not happening with this approach.";
     }
 
     protected override string[] Parse(string inputFile)
