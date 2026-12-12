@@ -4,10 +4,16 @@ namespace AoC2026.Day09;
 
 // Day 9: Peaceful Parlor
 // Approach:
-//  - General
-//  - Part 1: 
-//  - Part 2:
-// Complexity:
+//  - Insert a correct trace for a point if allowed by the rules.
+//    Insert has three rules, one of which is for part 2 only.
+//    The special rule just makes sure no internal loops appear
+//    that would break the bigger connected one.
+//  - Part 1: Scan the grid until nothing was inserted.
+//  - Part 2: Pretty much same, but using a queue insted of naively scanning.
+//    Could use same for part 1, but I'll leave it just to remember.
+// Complexity: Quite hard to determine exactly, but something along the lines of:
+// Upper bound O(N^3), realistic worst case around O(N^2), typical close to linear O(N).
+// (where N is number of cells)
 
 /// <summary>
 /// Solution for Advent of Code 2026 day 9.
@@ -28,7 +34,7 @@ public sealed class Solution : Solution<string[], long>
     private const int Left = 3; private const int Right = 1;
     private const int Up = 0; private const int Down = 2;
 
-    private enum TileType { OOB, Not, NotAccessible, RD, LD, RU, LU, UD, LR }
+    private enum TileType { Wall, Empty, NotAccessible, Accessible }
 
     private static TileType CanConnect(Point cPoint, Point curPoint)
     {
@@ -36,56 +42,57 @@ public sealed class Solution : Solution<string[], long>
 
         return cPoint.Trace switch
         {
-            'F' => row == -1 || col == -1 ? TileType.RD : TileType.NotAccessible,
-            '7' => row == -1 || col == 1 ? TileType.LD : TileType.NotAccessible,
-            'L' => row == 1 || col == -1 ? TileType.RU : TileType.NotAccessible,
-            'J' => row == 1 || col == 1 ? TileType.LU : TileType.NotAccessible,
-            '|' => (row == 1 || row == -1) && col == 0 ? TileType.UD : TileType.NotAccessible,
-            '-' => (col == 1 || col == -1) && row == 0 ? TileType.LR : TileType.NotAccessible,
-            'W' or '#' => TileType.OOB,
-            '.' => TileType.Not,
+            'F' => row == -1 || col == -1 ? TileType.Accessible : TileType.NotAccessible,
+            '7' => row == -1 || col == 1 ? TileType.Accessible : TileType.NotAccessible,
+            'L' => row == 1 || col == -1 ? TileType.Accessible : TileType.NotAccessible,
+            'J' => row == 1 || col == 1 ? TileType.Accessible : TileType.NotAccessible,
+            '|' => (row == 1 || row == -1) && col == 0 ? TileType.Accessible : TileType.NotAccessible,
+            '-' => (col == 1 || col == -1) && row == 0 ? TileType.Accessible : TileType.NotAccessible,
+            'W' or '#' => TileType.Wall,
+            '.' => TileType.Empty,
             _ => throw new Exception(),
         };
     }
 
     private static bool Insert(Point[][] grid, Point point, TileType[] tileTypes, bool isPart2 = false)
     {
-        var notCount = tileTypes.Count(TileType.Not);
+        var notCount = tileTypes.Count(TileType.Empty);
         if (notCount >= 3) return false;
 
-        static bool isNotOobOrNotAccessible(TileType tileType) => tileType is not (TileType.NotAccessible or TileType.OOB);
-        static bool isTraceTile(TileType tileType) => isNotOobOrNotAccessible(tileType) && tileType is not TileType.Not;
+        static bool isClosed(TileType tileType) => tileType is (TileType.NotAccessible or TileType.Wall);
+        static bool isTraceTile(TileType tileType) => !isClosed(tileType) && tileType is not TileType.Empty;
 
         if (IsTest)
             Printer.WriteToConsole(tileTypes);
 
         void setChar(char c) => grid[point.Row][point.Col] = point.WithNewTrace(c);
         
-        int oobNotAccessCount = tileTypes.Count(TileType.OOB) + tileTypes.Count(TileType.NotAccessible);
+        int wallNotAccessCount = tileTypes.Count(TileType.Wall) + tileTypes.Count(TileType.NotAccessible);
 
-        if (isPart2 && notCount + oobNotAccessCount == 3)
+        if (isPart2 && notCount == 2 && wallNotAccessCount == 1)
         {
             int n = Array.FindIndex(tileTypes, isTraceTile);
             if (n != -1)
             {
-                var dir = _directions[n];
-                var possible = ExhaustLoop(grid, point, grid[point.Row + dir.Row][point.Col + dir.Col]);
+                int possible = DoesLoopEndAtNeighbour(grid, point,
+                    grid[point.Row + _directions[n].Row][point.Col + _directions[n].Col]);
 
                 if (possible != -1)
                 {
-                    tileTypes[possible] = TileType.OOB;
-                    oobNotAccessCount++;
+                    tileTypes[possible] = TileType.Wall;
+                    wallNotAccessCount++;
                     notCount--;
                 }
             }
         }
 
-        if (notCount + oobNotAccessCount == 2)
+        // These could be simplified/shortened but I'll leave them as is
+        if (notCount + wallNotAccessCount == 2)
         {
-            bool leftOpen = isNotOobOrNotAccessible(tileTypes[Left]) && (tileTypes[Left] == TileType.LR || tileTypes[Left] == TileType.RD || tileTypes[Left] == TileType.RU);
-            bool rightOpen = isNotOobOrNotAccessible(tileTypes[Right]) && (tileTypes[Right] == TileType.LR || tileTypes[Right] == TileType.LD || tileTypes[Right] == TileType.LU);
-            bool upOpen = isNotOobOrNotAccessible(tileTypes[Up]) && (tileTypes[Up] == TileType.UD || tileTypes[Up] == TileType.LD || tileTypes[Up] == TileType.RD);
-            bool downOpen = isNotOobOrNotAccessible(tileTypes[Down]) && (tileTypes[Down] == TileType.UD || tileTypes[Down] == TileType.RU || tileTypes[Down] == TileType.LU);
+            bool leftOpen = isTraceTile(tileTypes[Left]);
+            bool rightOpen = isTraceTile(tileTypes[Right]);
+            bool upOpen = isTraceTile(tileTypes[Up]);
+            bool downOpen = isTraceTile(tileTypes[Down]);
 
             if (leftOpen && rightOpen)
                 setChar('-');
@@ -102,12 +109,12 @@ public sealed class Solution : Solution<string[], long>
                 setChar('|');
             }
         }
-        else if (oobNotAccessCount > 1 && oobNotAccessCount < 4)
+        else if (wallNotAccessCount > 1 && wallNotAccessCount < 4)
         {
-            bool LeftClosed = !isNotOobOrNotAccessible(tileTypes[Left]);
-            bool RightClosed = !isNotOobOrNotAccessible(tileTypes[Right]);
-            bool UpClosed = !isNotOobOrNotAccessible(tileTypes[Up]);
-            bool DownClosed = !isNotOobOrNotAccessible(tileTypes[Down]);
+            bool LeftClosed = isClosed(tileTypes[Left]);
+            bool RightClosed = isClosed(tileTypes[Right]);
+            bool UpClosed = isClosed(tileTypes[Up]);
+            bool DownClosed = isClosed(tileTypes[Down]);
 
             if (LeftClosed && RightClosed)
             {
@@ -125,7 +132,7 @@ public sealed class Solution : Solution<string[], long>
             {
                 setChar('-');
             }
-            else if (oobNotAccessCount == 3)
+            else if (wallNotAccessCount == 3)
             {
                 setChar(LeftClosed || RightClosed ? '-' : '|');
             }
@@ -178,6 +185,7 @@ public sealed class Solution : Solution<string[], long>
             for (int j = 0; j < width; ++j)
             {
                 bool isBorder = i == 0 || j == 0 || i == height - 1 || j == width - 1;
+                // W for wall
                 grid[i][j] = new(isBorder ? 'W' : input[i-1][j-1], i, j);
             }
         }
@@ -207,9 +215,8 @@ public sealed class Solution : Solution<string[], long>
                         continue;
                     for (int k = 0; k < _directions.Length; ++k)
                     {
-                        var dir = _directions[k];
-                        var cRow = curTile.Row + dir.Row;
-                        var cCol = curTile.Col + dir.Col;
+                        var cRow = curTile.Row + _directions[k].Row;
+                        var cCol = curTile.Col + _directions[k].Col;
                         
                         possible[k] = CanConnect(grid[cRow][cCol], curTile);
                     }
@@ -229,21 +236,20 @@ public sealed class Solution : Solution<string[], long>
     /// <summary>
     /// Find if the loop ends in a dot that is one of points neighbours
     /// </summary>
-    private static int ExhaustLoop(Point[][] grid, Point point, Point side)
+    private static int DoesLoopEndAtNeighbour(Point[][] grid, Point point, Point side)
     {
         Point prev = point;
         while (true)
         {
             for (int k = 0; k < _directions.Length; ++k)
             {
-                var dir = _directions[k];
-                var cRow = side.Row + dir.Row;
-                var cCol = side.Col + dir.Col;
+                var cRow = side.Row + _directions[k].Row;
+                var cCol = side.Col + _directions[k].Col;
 
                 var curr = grid[cRow][cCol];
                 if (curr == prev) continue;
 
-                if (CanConnect(side, curr) is not (TileType.NotAccessible or TileType.OOB))
+                if (CanConnect(side, curr) is not (TileType.NotAccessible or TileType.Wall))
                 {
                     if (curr.Trace != '.')
                     {
@@ -271,32 +277,49 @@ public sealed class Solution : Solution<string[], long>
         if (IsTest)
             Printer.WriteToConsole(grid);
 
-        TileType[] possible = new TileType[_directions.Length];
-
-        while (true)
+        Queue<Point> queue = [];
+        void EnqueueAllDots()
         {
-            // The goal is to form a closed loop i.e. no dots exist anymore
-            bool hadDots = false;
-            for (int i = 1; i < grid.Length - 1; ++i)
-            {
-                for (int j = 1; j < grid[i].Length - 1; ++j)
-                {
-                    var curTile = grid[i][j];
-                    if (curTile.Trace != '.')
-                        continue;
-                    hadDots = true;
-                    for (int k = 0; k < _directions.Length; ++k)
-                    {
-                        var cRow = curTile.Row + _directions[k].Row;
-                        var cCol = curTile.Col + _directions[k].Col;
+            foreach (var row in grid)
+                foreach (var tile in row)
+                    if (tile.Trace == '.')
+                        queue.Enqueue(tile);
+        }
 
-                        possible[k] = CanConnect(grid[cRow][cCol], curTile);
-                    }
-                    Insert(grid, curTile, possible, isPart2: true);
-                }
+        EnqueueAllDots();
+
+        TileType[] possible = new TileType[_directions.Length];
+        while (queue.Count > 0)
+        {
+            var curTile = queue.Dequeue();
+            if (queue.Count == 0)
+            {
+                EnqueueAllDots();
             }
-            if (!hadDots)
-                break;
+            // Point is a struct record so changes don't sync there
+            if (grid[curTile.Row][curTile.Col].Trace != '.')
+                continue;
+
+            for (int k = 0; k < _directions.Length; ++k)
+            {
+                var cRow = curTile.Row + _directions[k].Row;
+                var cCol = curTile.Col + _directions[k].Col;
+
+                possible[k] = CanConnect(grid[cRow][cCol], curTile);
+            }
+
+            if (!Insert(grid, curTile, possible, isPart2: true))
+                continue;
+
+            // If insertion happened, enqueue the neighbours that remain empty
+            for (int k = 0; k < _directions.Length; ++k)
+            {
+                var cRow = curTile.Row + _directions[k].Row;
+                var cCol = curTile.Col + _directions[k].Col;
+
+                if (grid[cRow][cCol].Trace == '.')
+                    queue.Enqueue(grid[cRow][cCol]);
+            }
         }
 
         if (IsTest)
