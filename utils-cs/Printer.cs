@@ -7,7 +7,7 @@ public static class Printer
     /// <summary>
     /// Controls whether Printer methods output anything.
     /// </summary>
-    public static bool Disabled { get; set; } = true;
+    public static bool Disabled { get; set; } = false;
 
     /// <summary>
     /// Write any dimension <see cref="IEnumerable"/> collection into console.
