@@ -11,11 +11,11 @@ or IDE methods. Using the [run.ps1](run.ps1) is an easy way to run specific days
 Using make is preferred, for usage reference see to [Makefile](./Makefile).
 One can also use the [run.sh](./run.sh) bash script.
 
-### Other years
-For 2024 and 2022, use the `run.sh` in their respective directories. I intend to
-add support for those in the Makefile.
+### 2024 and 2022
+Use the `run.sh` in their respective directories. I may/should add support for those in the Makefile.
 
-Running 2023 can be simply be run with python: `python3 2023/dayN/dayN.py`
+### 2023
+I used Python in 2023 so it can be simply be run with python: `python3 2023/dayN/dayN.py`
 
 ## Input files
 Puzzle inputs are not saved here due to the rules of the event. "If you're posting
