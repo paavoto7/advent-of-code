@@ -100,7 +100,7 @@ public sealed class Solution : Solution<string[], string>
 
         ExploreTree(shovel);
 
-        if (IsTest)
+        if (PrintDebug)
             foreach (var x in locations)
                 Console.WriteLine(x.Value);
         

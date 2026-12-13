@@ -57,7 +57,7 @@ public class Solution : Solution<string, long>
             newProgram.Append(Pattern[i], counts[i]);
 
         string newProgramString = newProgram.ToString();
-        if (IsTest)
+        if (PrintDebug)
             Console.WriteLine(newProgramString);
 
         return Part1(newProgramString);

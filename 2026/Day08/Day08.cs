@@ -35,7 +35,7 @@ public sealed class Solution : Solution<string[], string>
         int passwordLen = int.Parse(input[2].Split(": ")[1]);
 
         string generated = GenerateFromSeed(seed, passwordStart + passwordLen);
-        if (IsTest)
+        if (PrintDebug)
             Console.WriteLine(generated);
         return generated.Substring(passwordStart - 1, passwordLen);
     }

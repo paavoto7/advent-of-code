@@ -53,7 +53,7 @@ public class Solution : Solution<string[], long>
 
     protected override long Part1(string[] input)
     {
-        if (IsTest)
+        if (PrintDebug)
             Printer.WriteToConsole(input);
 
         long result = 0;
@@ -93,7 +93,7 @@ public class Solution : Solution<string[], long>
                     int rowRB = row + (j - colLB);
                     int colRB = colLB + (j - col);
 
-                    if (IsTest)
+                    if (PrintDebug)
                     {
                         Console.WriteLine($"r  {rowLB} c  {colLB}");
                         Console.WriteLine($"r2 {rowRB} c2 {colRB}");
@@ -120,7 +120,7 @@ public class Solution : Solution<string[], long>
 
     protected override long Part2(string[] input)
     {
-        if (IsTest)
+        if (PrintDebug)
             Printer.WriteToConsole(input);
 
         long result = 0;

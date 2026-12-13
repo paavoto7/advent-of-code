@@ -85,7 +85,7 @@ public sealed class Solution : Solution<string[][], long, string>
             }
         }
 
-        if (IsTest) grid.Print();
+        if (PrintDebug) grid.Print();
 
         return timesFromCorners.MaxBy(c => c.Value).Key.Id;
     }
@@ -162,12 +162,12 @@ public sealed class Solution : Solution<string[][], long, string>
         // Three coordinates defined in the puzzle description
         List<(Light light, Coordinate coords)> knownOnes =
         [
-            (grid.Lights[1], IsTest ? new(1, 0) : new(47, 30)),
-            (grid.Lights[2], IsTest ? new(0, 2) : new(29, 59)),
-            (grid.Lights[3], IsTest ? new(2, 0) : new(56, 35))
+            (grid.Lights[1], PrintDebug ? new(1, 0) : new(47, 30)),
+            (grid.Lights[2], PrintDebug ? new(0, 2) : new(29, 59)),
+            (grid.Lights[3], PrintDebug ? new(2, 0) : new(56, 35))
         ];
 
-        Light target = grid.Lights[IsTest ? 7 : 2026];
+        Light target = grid.Lights[PrintDebug ? 7 : 2026];
 
         int i = 4; // Ids 1-3 known
         Coordinate? coordinate = null;

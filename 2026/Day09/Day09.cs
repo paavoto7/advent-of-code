@@ -62,7 +62,7 @@ public sealed class Solution : Solution<string[], long>
         static bool isClosed(TileType tileType) => tileType is (TileType.NotAccessible or TileType.Wall);
         static bool isTraceTile(TileType tileType) => !isClosed(tileType) && tileType is not TileType.Empty;
 
-        if (IsTest)
+        if (PrintDebug)
             Printer.WriteToConsole(tileTypes);
 
         void setChar(char c) => grid[point.Row][point.Col] = point.WithNewTrace(c);
@@ -197,7 +197,7 @@ public sealed class Solution : Solution<string[], long>
     {
         var grid = BuildGrid(input);
 
-        if (IsTest)
+        if (PrintDebug)
             Printer.WriteToConsole(grid);
 
         TileType[] possible = new TileType[_directions.Length];
@@ -227,7 +227,7 @@ public sealed class Solution : Solution<string[], long>
                 break;
         }
 
-        if (IsTest)
+        if (PrintDebug)
             Printer.WriteToConsole(grid);
 
         return CountTraces(grid);
@@ -274,7 +274,7 @@ public sealed class Solution : Solution<string[], long>
     {
         var grid = BuildGrid(input);
 
-        if (IsTest)
+        if (PrintDebug)
             Printer.WriteToConsole(grid);
 
         Queue<Point> queue = [];
@@ -322,7 +322,7 @@ public sealed class Solution : Solution<string[], long>
             }
         }
 
-        if (IsTest)
+        if (PrintDebug)
             Printer.WriteToConsole(grid);
 
         return CountTraces(grid);
