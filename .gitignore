@@ -11,3 +11,5 @@ output
 # C#
 obj/
 bin/
+.bdn/
+*.Artifacts/

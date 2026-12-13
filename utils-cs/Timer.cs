@@ -15,9 +15,9 @@ public static class Timer
     /// <param name="text"></param>
     public static void Time<T, TResult>(Func<T, TResult> func, T input, string text)
     {
-        var watch = System.Diagnostics.Stopwatch.StartNew();
+        var start = System.Diagnostics.Stopwatch.GetTimestamp();
         var result = func(input);
-        watch.Stop();
-        Console.WriteLine($"{text} {result} - Time: {watch.Elapsed.TotalMilliseconds:F2} ms");
+        var end = System.Diagnostics.Stopwatch.GetElapsedTime(start);
+        Console.WriteLine($"{text} {result} - Time: {end.TotalMilliseconds:F2} ms");
     }
 }

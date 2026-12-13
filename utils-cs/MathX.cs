@@ -36,13 +36,27 @@ public static class MathX
     /// <param name="v2"></param>
     /// <returns></returns>
     /// <exception cref="ArgumentException"></exception>
-    public static T DotProduct<T>(IReadOnlyList<T> v1, IReadOnlyList<T> v2) where T : INumber<T>
+    public static T DotProduct<T>(ReadOnlySpan<T> v1, ReadOnlySpan<T> v2) where T : INumber<T>
     {
-        if (v1.Count != v2.Count)
+        if (v1.Length != v2.Length)
             throw new ArgumentException("Vectors are not the same length");
 
         T sum = T.Zero;
-        for (int i = 0; i < v1.Count; ++i)
+        int i = 0;
+
+        // Use SIMD vectors to speed this up
+        if (Vector.IsHardwareAccelerated && Vector<T>.IsSupported && v1.Length >= Vector<T>.Count)
+        {
+            var acc = Vector<T>.Zero;
+            int upBound = v1.Length - Vector<T>.Count;
+            for (; i <= upBound; i += Vector<T>.Count)
+            {
+                acc += Vector.Create(v1[i..]) * Vector.Create(v2[i..]);
+            }
+            sum += Vector.Sum(acc);
+        }
+
+        for (; i < v1.Length; ++i)
             sum += v1[i] * v2[i];
             
         return sum;
@@ -70,7 +84,7 @@ public static class MathX
     /// <typeparam name="T"></typeparam>
     /// <param name="digits"></param>
     /// <returns></returns>
-    public static T DigitsToNumebr<T>(IEnumerable<T> digits) where T : IBinaryInteger<T>
+    public static T DigitsToNumber<T>(ReadOnlySpan<T> digits) where T : IBinaryInteger<T>
     {
         T ten = T.CreateChecked(10);
         T result = T.Zero;
@@ -100,8 +114,7 @@ public static class MathX
 
         while (!T.IsZero(number))
         {
-            digits[--count] = number % ten;
-            number /= ten;
+            (number, digits[--count]) = T.DivRem(number, ten);
         }
         return (digits, isNegative);
     }

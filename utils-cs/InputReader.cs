@@ -44,7 +44,7 @@ public static class InputReader
     /// <param name="filePath"></param>
     /// <returns></returns>
     /// <exception cref="FileNotFoundException"></exception>
-    public static T[] ReadInputLines<T>(string filePath) where T: IParsable<T>
+    public static T[] ReadInputLines<T>(string filePath) where T: ISpanParsable<T>
     {
         if (!File.Exists(filePath))
         {
@@ -53,6 +53,6 @@ public static class InputReader
 
         return Array.ConvertAll(
             File.ReadAllLines(filePath),
-            static l => T.Parse(l, CultureInfo.InvariantCulture));
+                static l => T.Parse(l.AsSpan(), CultureInfo.InvariantCulture));
     }
 }
