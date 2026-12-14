@@ -47,11 +47,42 @@ public static class Parser
     /// Split the given input string by the specified delimiter.
     /// </summary>
     /// <remarks>Empty delimiter splits on each character.</remarks>
-    public static string[] SplitBy(string input, ReadOnlySpan<char> delimiter)
+    public static string[] SplitBy(string input, string delimiter)
     {
-        if (delimiter.IsEmpty)
+        if (string.IsNullOrEmpty(delimiter))
             return [.. input.Select(el => el.ToString())];
 
         return input.Split(delimiter);
     }
+
+    /// <summary>
+    /// Split the given input string by the specified delimiter.
+    /// </summary>
+    /// <remarks>Empty delimiter splits on each character.</remarks>
+    public static ReadOnlyMemory<char>[] SplitByMemory(string input, ReadOnlySpan<char> delimiter)
+    {
+        ReadOnlyMemory<char> mem = input.AsMemory();
+
+        if (delimiter.IsEmpty)
+        {
+            var chars = new ReadOnlyMemory<char>[input.Length];
+            for (int i = 0; i < chars.Length; i++)
+                chars[i] = mem.Slice(i, 1);
+            return chars;
+        }
+
+        ReadOnlySpan<char> span = input;
+        var result = new ReadOnlyMemory<char>[span.Count(delimiter) + 1];
+        int n = 0;
+        foreach (var r in span.Split(delimiter))
+            result[n++] = mem[r];
+        return result;
+    }
+
+    /// <summary>
+    /// Split the given input string by the specified delimiter.
+    /// </summary>
+    /// <remarks>Empty delimiter splits on each character.</remarks>
+    public static Range[] SplitToRanges(ReadOnlySpan<char> input, ReadOnlySpan<char> delimiter)
+        => [.. input.Split(delimiter)];
 }
